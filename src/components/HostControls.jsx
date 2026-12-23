@@ -40,7 +40,7 @@ export default function HostControls({
               </button>
             )}
 
-            {(phase === "day" || phase === "night") && (
+            {phase === "day" && (
               <button
                 onClick={() => {
                   sfx.click();
@@ -48,7 +48,7 @@ export default function HostControls({
                 }}
                 className="btn95 override-btn"
               >
-                {phase === "day" ? "INITIATE NIGHT SHIFT" : "FORCE PHASE END"}
+                INITIATE NIGHT SHIFT
               </button>
             )}
 
@@ -63,8 +63,7 @@ export default function HostControls({
 
             {!gameOver &&
               phase !== "lobby" &&
-              phase !== "day" &&
-              phase !== "night" && (
+              phase !== "day" && (
                 <div className="override-note py-2">
                   WAITING FOR SUB-ROUTINES...
                 </div>
