@@ -116,10 +116,10 @@ function SlideRoles() {
     },
     {
       name: "FRAUDSTER",
-      sub: "2–3 per game",
+      sub: "1–3 per game",
       bg: "#a4161a",
       items: [
-        { phase: "☾ NIGHT", text: "Secretly vote with your partner(s) to eliminate one staff member. Plurality wins — a tied vote means no one is eliminated." },
+        { phase: "☾ NIGHT", text: "Secretly vote with your partners (if you have any) to eliminate one staff member. Plurality wins — a tied vote means no one is eliminated." },
         { phase: "☀ DAY", text: "Blend in. Deflect suspicion. Frame innocent staff members." },
       ],
     },

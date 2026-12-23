@@ -1,36 +1,63 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Office of Suspicion: frontend
 
-## Getting Started
+Browser client for Office of Suspicion, a real-time social deduction game about corporate accounting fraud. Next.js 15 (App Router), React 19, Tailwind CSS 4 and Socket.IO. The game server lives in a separate repo, [fraud-game](https://github.com/rickparapinski/fraud-game).
 
-First, run the development server:
+## Run it locally
+
+Start the backend first (port 4000). Then create `.env.local` in this folder:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+NEXT_PUBLIC_SOCKET_URL=http://localhost:4000
+NEXT_PUBLIC_DEV_CONTROLS=true
+NEXT_PUBLIC_ALLOW_BOTS=true
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+```bash
+npm install
+npm run dev
+```
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+Open http://localhost:3000. A game needs at least 4 players. To play alone, create a room, open DEVELOPER_TOOLS in the sidebar and spawn bots.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command | What it does |
+|---|---|
+| `npm run dev` | Development server on port 3000 |
+| `npm run build` | Production build |
+| `npm start` | Serve the production build |
+| `npm run lint` | ESLint |
 
-## Learn More
+## Environment variables
 
-To learn more about Next.js, take a look at the following resources:
+| Variable | Purpose |
+|---|---|
+| `NEXT_PUBLIC_SOCKET_URL` | Backend URL. Required: there is no default |
+| `NEXT_PUBLIC_DEV_CONTROLS` | `true` shows the DEVELOPER_TOOLS panel with the role picker |
+| `NEXT_PUBLIC_ALLOW_BOTS` | `true` adds bot controls to that panel, so it also needs `NEXT_PUBLIC_DEV_CONTROLS` |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The last two only show or hide buttons. The backend must also have `ALLOW_DEV_CONTROLS=true` or `ALLOW_BOTS=true` for them to work.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Pages
 
-## Deploy on Vercel
+| Route | Contents |
+|---|---|
+| `/` | Boot sequence, then create or join a room |
+| `/room/[roomCode]` | The game |
+| `/handbook` | How to play |
+| `/promo` | Self-running promo animation |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Layout
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Path | Contents |
+|---|---|
+| `src/hooks/useGameLogic.js` | Connection, resume and join, server events, all game state |
+| `src/hooks/useGameActions.js` | Everything the client sends during a game |
+| `src/lib/` | Socket instance, saved session, sound effects, constants shared with the backend by hand |
+| `src/components/` | Game panels |
+| `src/components/ui/` | Toast, day summary and game over windows |
+| `src/app/globals.css` | Windows 95 and terminal styling |
+
+`src/lib/constants.js` copies values from the backend's `utils/constants.js` and `utils/gameLogic.js`. Change both together. When rules or phase lengths change, update `/handbook` too.
+
+## Deploy
+
+Vercel deploys `main` to production and gives each pushed branch a preview URL. Set `NEXT_PUBLIC_SOCKET_URL` to the deployed backend in the Vercel project settings.

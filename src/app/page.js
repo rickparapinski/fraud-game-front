@@ -230,6 +230,12 @@ export default function Home() {
                           </button>
                         </div>
                       )}
+                      <button
+                        onClick={() => router.push("/handbook")}
+                        className="w-full py-2 btn95"
+                      >
+                        READ EMPLOYEE HANDBOOK
+                      </button>
                     </div>
                   </div>
                 </div>
