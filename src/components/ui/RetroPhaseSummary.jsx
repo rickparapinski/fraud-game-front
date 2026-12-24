@@ -4,7 +4,6 @@ import { useEffect } from "react";
 export default function RetroPhaseSummary({
   phase,
   eliminatedName,
-  protectedName,
   eliminatedRole,
   onDismiss,
 }) {
@@ -55,12 +54,6 @@ export default function RetroPhaseSummary({
             </div>
           )}
 
-          {protectedName && (
-            <div className="pt-2 mt-3 text-xs italic text-blue-800 border-t border-gray-300">
-              (Security Detail Report: {protectedName} was shielded from an
-              attack.)
-            </div>
-          )}
         </div>
 
         {/* Footer */}

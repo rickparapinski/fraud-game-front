@@ -5,10 +5,15 @@ export default function HostControls({
   isHost,
   phase,
   gameOver,
+  dayResolved,
   onStartGame,
   onBeginNight,
-  onRestart,
+  onPlayAgain,
 }) {
+  // After a page reload at the end of a game only the phase says it is over.
+  const finished = !!gameOver || phase === "complete";
+  const canBeginNight = !finished && phase === "day" && dayResolved;
+
   return (
     <div className="w95">
       <div className="w95-title">
@@ -40,7 +45,7 @@ export default function HostControls({
               </button>
             )}
 
-            {phase === "day" && (
+            {canBeginNight && (
               <button
                 onClick={() => {
                   sfx.click();
@@ -52,22 +57,25 @@ export default function HostControls({
               </button>
             )}
 
-            {gameOver && (
+            {finished && (
               <button
-                onClick={onRestart}
-                className="btn95 override-btn !text-red-900"
+                onClick={() => {
+                  sfx.good();
+                  onPlayAgain();
+                }}
+                className="btn95 override-btn"
               >
-                REBOOT SYSTEM
+                REOPEN BRANCH
               </button>
             )}
 
-            {!gameOver &&
-              phase !== "lobby" &&
-              phase !== "day" && (
-                <div className="override-note py-2">
-                  WAITING FOR SUB-ROUTINES...
-                </div>
-              )}
+            {!finished && phase !== "lobby" && !canBeginNight && (
+              <div className="override-note py-2">
+                {phase === "day"
+                  ? "VOTE IN PROGRESS..."
+                  : "WAITING FOR SUB-ROUTINES..."}
+              </div>
+            )}
           </>
         )}
       </div>

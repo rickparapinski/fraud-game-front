@@ -92,7 +92,7 @@ function SlideRoles() {
       sub: "Most players",
       bg: "#0000a8",
       items: [
-        { phase: "☾ NIGHT", text: "Solve invoice math tasks as a team. Hit the quota to earn a Budget Surplus — if someone was eliminated that night, their role is revealed in the log." },
+        { phase: "☾ NIGHT", text: "Solve invoice math tasks as a team. Hit the quota (4 invoices each; a mistake costs one) to earn a Budget Surplus — if someone was eliminated that night, their role is revealed in the log." },
         { phase: "☀ DAY", text: "Discuss with everyone and cast your vote to fire a suspect." },
       ],
     },
@@ -110,8 +110,8 @@ function SlideRoles() {
       sub: "6+ players",
       bg: "#6b4a00",
       items: [
-        { phase: "☾ NIGHT", text: "Protect one player from elimination. If fraudsters target them, they survive." },
-        { phase: "☀ DAY", text: "Vote like everyone else. Who you protected is shown in the morning log." },
+        { phase: "☾ NIGHT", text: "Protect one player from elimination. If fraudsters target them, they survive. Only you will know who it was." },
+        { phase: "☀ DAY", text: "Vote like everyone else. The morning log only says that nobody was fired, never why." },
       ],
     },
     {
@@ -119,7 +119,7 @@ function SlideRoles() {
       sub: "1–3 per game",
       bg: "#a4161a",
       items: [
-        { phase: "☾ NIGHT", text: "Secretly vote with your partners (if you have any) to eliminate one staff member. Plurality wins — a tied vote means no one is eliminated." },
+        { phase: "☾ NIGHT", text: "Secretly vote with your partners (if you have any) to eliminate one staff member. Most votes wins — if you cannot agree and the vote is tied, no one is eliminated." },
         { phase: "☀ DAY", text: "Blend in. Deflect suspicion. Frame innocent staff members." },
       ],
     },
@@ -153,13 +153,13 @@ function SlideRoles() {
 function SlideNight() {
   return (
     <div className="h-full flex flex-col p-3 bg-[#c6c6c6]">
-      <div className="font-pixel text-[8px] text-gray-500 mb-2">PHASE 1 — NIGHT (30 SECONDS)</div>
+      <div className="font-pixel text-[8px] text-gray-500 mb-2">PHASE 1 — NIGHT (20 TO 30 SECONDS)</div>
       <div className="terminal95 flex-1 overflow-y-auto scroll95">
         <p className="term-boot">&gt; NIGHT_SHIFT.EXE INITIALIZED</p>
         <p className="term-boot">&gt; VOICE CHANNELS: DISABLED</p>
         <br />
         <p className="term-ts">[FRAUDSTERS]</p>
-        <p className="term-arrow">  → Vote on a target. Plurality wins — ties result in no elimination.</p>
+        <p className="term-arrow">  → Vote on a target. Change it until sunrise. A tie means nobody is fired.</p>
         <p className="term-arrow">  → Target survives if the Controller shielded them.</p>
         <br />
         <p className="term-ts">[AUDITOR]</p>
@@ -171,11 +171,12 @@ function SlideNight() {
         <p className="term-arrow">  → Choose one player to shield from elimination.</p>
         <br />
         <p className="term-ts">[ACCOUNTANTS]</p>
-        <p className="term-arrow">  → Solve invoice tasks as a team.</p>
+        <p className="term-arrow">  → Solve invoice tasks as a team. Quota: 4 per living accountant.</p>
+        <p className="term-arrow">  → A mistake voids one invoice.</p>
         <p className="term-arrow">  → Hit the quota = BUDGET SURPLUS achieved.</p>
         <p className="term-arrow">  → If someone was eliminated, their role is revealed in the log.</p>
         <br />
-        <p className="text-[#ffb000]">&gt; PHASE ENDS WHEN ALL ACTIONS SUBMITTED OR TIMER EXPIRES</p>
+        <p className="text-[#ffb000]">&gt; PHASE ENDS AFTER 20 SECONDS IF ALL ACTIONS ARE IN, OR AT 30</p>
         <p className="term-cursor95">_</p>
       </div>
     </div>
@@ -187,28 +188,28 @@ function SlideDay() {
     {
       n: "01",
       title: "READ THE SECURITY LOG",
-      text: "Night results are posted. See who was eliminated. If a Budget Surplus was earned, their role is also revealed.",
+      text: "Night results are posted. See who was eliminated, if anyone. If a Budget Surplus was earned, their role is also revealed.",
     },
     {
       n: "02",
       title: "OPEN DISCUSSION",
-      text: "Discuss with the group. Accuse suspects, share what you know, or lay low. Fraudsters will try to misdirect you.",
+      text: "You get 10 seconds per remaining employee, from 90 up to 150. Discuss with the group. Accuse suspects, share what you know, or lay low. Fraudsters will try to misdirect you.",
     },
     {
       n: "03",
       title: "TERMINATION VOTE",
-      text: "Vote to fire one person. Plurality wins — ties mean no one is fired. The eliminated player's role is always revealed in the log.",
+      text: "Vote to fire one person. Most votes wins, even without a majority. A tie means no one is fired. The eliminated player's role is always revealed in the log.",
     },
     {
       n: "04",
       title: "NEXT NIGHT",
-      text: "The host manually starts the next Night phase. Rounds continue until one team wins.",
+      text: "The host manually starts the next Night phase. Rounds continue until one team wins. The host can then reopen the branch with the same staff.",
     },
   ];
 
   return (
     <div className="h-full overflow-y-auto scroll95 p-3 bg-[#c6c6c6] space-y-2">
-      <div className="font-pixel text-[8px] text-gray-500 mb-1">PHASE 2 — MORNING MEETING (1 MIN 30 SEC)</div>
+      <div className="font-pixel text-[8px] text-gray-500 mb-1">PHASE 2 — MORNING MEETING (90 TO 150 SECONDS)</div>
       {steps.map((s) => (
         <div key={s.n} className="action-panel flex gap-3 items-start">
           <span className="font-pixel text-[9px] text-[#0000a8] mt-0.5 shrink-0">{s.n}</span>

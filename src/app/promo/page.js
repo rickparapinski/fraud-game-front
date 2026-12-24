@@ -199,7 +199,8 @@ export default function PromoPage() {
                   { id: 3, name: "HR_DEPT", role: "AUDITOR" },
                   { id: 4, name: "YOU", role: "FRAUDSTER" },
                 ]}
-                onRestart={() => window.location.reload()}
+                isHost
+                onPlayAgain={() => window.location.reload()}
               />
             )}
           </div>

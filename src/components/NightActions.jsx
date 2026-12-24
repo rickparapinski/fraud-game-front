@@ -43,9 +43,9 @@ function AccountantLedger({ onAct }) {
     } else {
       sfx.alert();
       setFlash("bg-red-200");
-      setScore(0);
+      setScore((s) => Math.max(0, s - 1));
       setPenalty(true);
-      onAct(ACTION_TYPES.WORK_RESET, null);
+      onAct(ACTION_TYPES.WORK_MISTAKE, null);
       setTimeout(() => setPenalty(false), 1500);
     }
 
@@ -70,7 +70,7 @@ function AccountantLedger({ onAct }) {
       {/* Penalty banner */}
       {penalty && (
         <div className="mb-2 p-1 bg-red-800 text-white text-center font-pixel text-[9px] tracking-widest animate-blink">
-          ⚠ AUDIT ERROR — QUOTA RESET
+          ⚠ AUDIT ERROR — ONE INVOICE VOIDED
         </div>
       )}
 
@@ -112,7 +112,7 @@ function AccountantLedger({ onAct }) {
       </div>
 
       <p className="mt-3 text-base text-center text-gray-600 font-retro">
-        * Errors reset your entire audit quota. Precision required.
+        * Each error voids one processed invoice. Precision required.
       </p>
     </div>
   );
@@ -202,7 +202,7 @@ export default function NightActions({ me, players, onAct, fraudTally, fraudVote
     fraudster: {
       label: "ELIMINATION_TARGET",
       Icon: Skull,
-      hint: "Pick an employee in STAFF_DIR.EXE to shred their contract. You can change the target until sunrise.",
+      hint: "Pick an employee in STAFF_DIR.EXE to shred their contract. You can change the target until sunrise. If your team's vote is tied, nobody is fired.",
     },
     auditor: {
       label: "AUDIT_SUBJECT",

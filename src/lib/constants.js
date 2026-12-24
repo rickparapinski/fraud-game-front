@@ -3,7 +3,7 @@ export const ACTION_TYPES = {
   AUDIT_CHECK: "audit_check",
   PROTECT: "protect_employee",
   WORK_TASK: "work_task",
-  WORK_RESET: "work_reset",
+  WORK_MISTAKE: "work_mistake",
 };
 
 export const PHASES = {
