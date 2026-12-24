@@ -13,7 +13,8 @@ export default function RetroGameOver({
   winner,
   reason,
   players = [],
-  onRestart,
+  onPlayAgain,
+  onLeave,
   isHost = false,
 }) {
   const isFraudWin = winner === "fraudsters";
@@ -74,10 +75,20 @@ export default function RetroGameOver({
             ))}
           </div>
 
-          {/* Back to lobby */}
-          <button onClick={onRestart} className="btn95 w-full py-3">
-            OPEN NEW BRANCH (NEW_ROOM.BAT)
-          </button>
+          {isHost ? (
+            <button onClick={onPlayAgain} className="btn95 w-full py-3">
+              REOPEN BRANCH WITH SAME STAFF
+            </button>
+          ) : (
+            <div className="override-note py-2">
+              REMAIN AT YOUR DESK: the manager can reopen this branch
+            </div>
+          )}
+          {onLeave && (
+            <button onClick={onLeave} className="btn95 w-full py-2">
+              LEAVE BRANCH
+            </button>
+          )}
         </div>
       </div>
     </div>

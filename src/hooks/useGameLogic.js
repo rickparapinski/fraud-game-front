@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getSocket } from "@/lib/socket";
 import { saveSession, loadSession } from "@/lib/session";
 import { useGameActions } from "@/hooks/useGameActions";
@@ -37,6 +37,9 @@ export function useGameLogic(roomCode, name) {
   const [mySessionId, setMySessionId] = useState("");
   const [myPid, setMyPid] = useState("");
   const [dayVotingStatus, setDayVotingStatus] = useState([]);
+  // The day's vote is counted; the room waits for the host to start the night.
+  const [dayResolved, setDayResolved] = useState(false);
+  const leavingRef = useRef(false);
 
   const { socketEmit, actions } = useGameActions(roomCode, setError);
 
@@ -47,7 +50,30 @@ export function useGameLogic(roomCode, name) {
     const socket = getSocket();
     let cancelled = false;
 
+    // Forget everything about the last game: the room is back in the lobby.
+    const clearGame = () => {
+      setPhase("lobby");
+      setDeadline(null);
+      setTotalMs(0);
+      setMyRole(null);
+      setRoleInfo("");
+      setTeammates([]);
+      setAuditMsg("");
+      setAuditTitle("");
+      setAuditHistory({});
+      setProtectHistory({});
+      setDaySummary(null);
+      setGameOver(null);
+      setFraudTally(null);
+      setFraudVotes(null);
+      setDayVotingStatus([]);
+      setDayResolved(false);
+      setLogs([]);
+    };
+
     const applyJoinResult = (res) => {
+      // Also covers a client that was offline when the host reopened the room.
+      if (res?.room?.currentPhase === "lobby") clearGame();
       if (res?.player?.sessionId) {
         saveSession(res.player.sessionId, roomCode);
         setMySessionId(res.player.sessionId);
@@ -57,6 +83,7 @@ export function useGameLogic(roomCode, name) {
       if (res?.player?.role) setMyRole(res.player.role);
       if (res?.room?.players) setPlayers(res.room.players);
       if (res?.room?.currentPhase) setPhase(res.room.currentPhase);
+      setDayResolved(!!res?.room?.dayResolved);
       if (res?.room?.logs) setLogs((prev) => mergeLogs(prev, res.room.logs));
       // On a mid-game resume the server also sends the live deadline/totalMs
       // so a reloaded tab doesn't sit on a frozen 00:00 countdown.
@@ -109,6 +136,10 @@ export function useGameLogic(roomCode, name) {
     const handlers = {
       "player-joined": ({ players }) => setPlayers(players || []),
       "host-changed": ({ newHostId }) => setIsHost(socket.id === newHostId),
+      "room-reset": ({ players }) => {
+        clearGame();
+        setPlayers(players || []);
+      },
       "game-started": (data) => {
         setPhase(data.currentPhase || "night");
         setPlayers(data.players || []);
@@ -138,6 +169,7 @@ export function useGameLogic(roomCode, name) {
       "phase-changed": (data) => {
         setPhase(data.phase);
         if (data.phase !== "day") setDayVotingStatus([]);
+        setDayResolved(!!data.dayResolved);
         setDeadline(data.deadline || null);
         if (data.players) setPlayers(data.players);
         setFraudTally(null);
@@ -195,6 +227,7 @@ export function useGameLogic(roomCode, name) {
     Object.entries(handlers).forEach(([evt, fn]) => socket.on(evt, fn));
 
     const onConnect = () => {
+      if (leavingRef.current) return;
       setSocketId(socket.id);
       setConnected(true);
       joinOrResume();
@@ -218,6 +251,13 @@ export function useGameLogic(roomCode, name) {
     };
   }, [roomCode, name]);
 
+  // Reconnecting drops our seat on the server. Without it the room would still
+  // count us as present, and deal us into the next game.
+  const leaveRoom = () => {
+    leavingRef.current = true;
+    getSocket().disconnect().connect();
+  };
+
   return {
     players,
     isHost,
@@ -234,6 +274,8 @@ export function useGameLogic(roomCode, name) {
     totalMs,
     logs,
     dayVotingStatus,
+    dayResolved,
+    leaveRoom,
     error,
     setError,
     auditMsg,

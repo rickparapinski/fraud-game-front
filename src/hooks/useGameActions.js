@@ -23,6 +23,7 @@ export function useGameActions(roomCode, setError) {
   const actions = {
     startGame: () => socketEmit("start-game", { roomCode }),
     beginNight: () => socketEmit("begin-night", { roomCode }),
+    playAgain: () => socketEmit("play-again", { roomCode }),
     submitNightAction: (type, targetId) =>
       socketEmit("night-action", { roomCode, type, targetId }),
     castDayVote: (targetId) => socketEmit("day-vote", { roomCode, targetId }),

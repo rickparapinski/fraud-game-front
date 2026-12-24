@@ -10,6 +10,15 @@ const NIGHT_SLOTS = {
   [ROLES.CONTROLLER]: { type: ACTION_TYPES.PROTECT, verb: "GUARD", done: "FILED" },
 };
 
+// Same rule as the server: a tie for first place fires nobody.
+function isVoteTied(votes) {
+  const tally = {};
+  for (const v of votes || []) tally[v.targetId] = (tally[v.targetId] || 0) + 1;
+  const counts = Object.values(tally);
+  const top = Math.max(0, ...counts);
+  return counts.filter((c) => c === top).length > 1;
+}
+
 export default function PlayerRoster({
   players,
   me,
@@ -21,6 +30,7 @@ export default function PlayerRoster({
   protectHistory,
   fraudVotes,
   hasVotedDay = false,
+  dayResolved = false,
   onDayVote,
   onNightAction,
 }) {
@@ -79,6 +89,14 @@ export default function PlayerRoster({
         <span className="w95-ctl">x</span>
       </div>
       <div className="flex flex-col flex-1 min-h-0 gap-1 p-2">
+        {nightSlot && isFraudster && isVoteTied(fraudVotes) && (
+          <div
+            role="alert"
+            className="p-1 bg-red-800 text-white text-center font-pixel text-[8px] leading-relaxed"
+          >
+            ⚠ VOTE TIED: AGREE ON ONE TARGET OR NOBODY IS FIRED
+          </div>
+        )}
         <div className="staff-list95 flex-1 overflow-y-auto scroll95">
           <div className="grid grid-cols-1 gap-[5px]">
             {[...players].sort((a, b) => b.isActive - a.isActive).map((p) => {
@@ -86,7 +104,7 @@ export default function PlayerRoster({
               const isTargetable = iAmActive && p.isActive && !isMe;
 
               const showVoteBtn =
-                phase === "day" && isTargetable && !!onDayVote;
+                phase === "day" && !dayResolved && isTargetable && !!onDayVote;
               const showNightBtn = !!nightSlot && isTargetable && !!onNightAction;
 
               const isMyVote = votedId === p.id;
@@ -148,7 +166,7 @@ export default function PlayerRoster({
                       );
                     })()}
 
-                  {phase === "day" && p.isActive && (
+                  {phase === "day" && !dayResolved && p.isActive && (
                     <span
                       className="text-xs"
                       title={votingMap.get(p.id) ? "Voted" : "Waiting for vote"}

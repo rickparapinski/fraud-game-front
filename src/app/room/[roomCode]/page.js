@@ -49,6 +49,11 @@ export default function RoomPage() {
   const [devRole, setDevRole] = useState("");
   const [copied, setCopied] = useState(false);
 
+  const handleLeave = () => {
+    game.leaveRoom();
+    router.push("/");
+  };
+
   // -- Derived --
   const me = useMemo(() => {
     return (
@@ -152,9 +157,14 @@ export default function RoomPage() {
         }
         addLine(`Night ${nightsResolved + 1}: lights out. Lock your drawers.`);
         sfx.night();
+      } else if (game.phase === "lobby") {
+        // The host reopened the room: the old game's lines go with it.
+        setLocalLines([]);
+        setDevRole("");
+        addLine("Branch reopened. Personnel files resealed.", "system");
       } else if (game.phase === "day") {
         addLine(
-          `Day ${Math.max(1, nightsResolved)}: discussion open. Majority vote terminates one employee.`,
+          `Day ${Math.max(1, nightsResolved)}: discussion open. Most votes is out. A tie fires nobody.`,
         );
         sfx.day();
       }
@@ -212,7 +222,8 @@ export default function RoomPage() {
               winner={game.gameOver.winner}
               reason={game.gameOver.reason}
               players={game.gameOver.players || game.players}
-              onRestart={() => router.push("/")}
+              onPlayAgain={actions.playAgain}
+              onLeave={handleLeave}
               isHost={game.isHost}
             />
           )}
@@ -366,7 +377,7 @@ export default function RoomPage() {
                               teammates={game.teammates}
                             />
                           )}
-                          {game.phase === "day" && (
+                          {game.phase === "day" && !game.dayResolved && (
                             <div className="mb-2 font-retro text-lg text-gray-600">
                               Waiting on{" "}
                               {
@@ -385,6 +396,7 @@ export default function RoomPage() {
                               disabled={false}
                               phase={game.phase}
                               hasVotedDay={!!votingMap.get(me.id)}
+                              dayResolved={game.dayResolved}
                             />
                           )}
                         </div>
@@ -421,9 +433,10 @@ export default function RoomPage() {
                 isHost={game.isHost}
                 phase={game.phase}
                 gameOver={game.gameOver}
+                dayResolved={game.dayResolved}
                 onStartGame={actions.startGame}
                 onBeginNight={actions.beginNight}
-                onRestart={() => router.push("/")}
+                onPlayAgain={actions.playAgain}
               />
 
               {/* 2. STAFF DIRECTORY */}
@@ -438,6 +451,7 @@ export default function RoomPage() {
                 protectHistory={game.protectHistory}
                 fraudVotes={game.fraudVotes}
                 hasVotedDay={!!votingMap.get(me.id)}
+                dayResolved={game.dayResolved}
                 onDayVote={actions.castDayVote}
                 onNightAction={actions.submitNightAction}
               />

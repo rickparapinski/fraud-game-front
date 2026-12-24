@@ -11,6 +11,7 @@ export default function VotingPanel({
   disabled,
   phase,
   hasVotedDay = false,
+  dayResolved = false,
 }) {
   const aliveOthers = useMemo(
     () => (players || []).filter((p) => p.isActive && p.id !== me?.id),
@@ -31,14 +32,18 @@ export default function VotingPanel({
         <div className="py-2 text-base italic text-center text-gray-500">
           NO STAFF REMAINING
         </div>
+      ) : dayResolved ? (
+        <p className="text-gray-700 leading-tight">
+          ► Voting is closed. The night shift begins on the manager&apos;s order.
+        </p>
       ) : hasVotedDay ? (
         <div className="inline-block px-2 py-1 text-base font-bold text-red-600 transform border-2 border-red-600 border-double -rotate-2">
           [✓] VOTE FILED — awaiting the rest of the floor
         </div>
       ) : (
         <p className="text-gray-700 leading-tight">
-          ► Debate, then hit VOTE next to a name in STAFF_DIR.EXE. Majority gets
-          terminated.
+          ► Debate, then hit VOTE next to a name in STAFF_DIR.EXE. Whoever
+          has the most votes is terminated. A tie fires nobody.
         </p>
       )}
     </div>
